@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tester de Expresiones Regulares</title>
+
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, textarea { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button { margin-top: 15px; padding: 10px 15px; font-size: 16px; background: #007bff; border: none; color: white; border-radius: 5px; cursor: pointer; margin-right: 5px; }
+        button:hover { background: #0056b3; }
+        .resultado { margin-top: 20px; padding: 10px; background: #e8ffe8; border-left: 5px solid #28a745; white-space: pre-wrap; }
+        .historial { margin-top: 20px; padding: 10px; background: #fff3cd; border-left: 5px solid #ffc107; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <h1>Tester de expresiones regulares</h1>
+
+        <label>Expresión regular (con o sin / /):</label>
+        <input id="regex" placeholder="[A-Z]+ o /[A-Z]+/gi">
+
+        <label>Texto a analizar:</label>
+        <textarea id="texto" rows="4">TEXTO PRUEBA 123 abc 456</textarea>
+
+        <button onclick="probar()">Probar</button>
+        <button onclick="limpiar()">Limpiar</button>
+        <button onclick="mostrarHistorial()">Historial</button>
+
+        <h3>Coincidencias encontradas:</h3>
+        <div id="resultado" class="resultado"></div>
+
+        <h3>Historial de expresiones:</h3>
+        <div id="historial" class="historial"></div>
+
+    </div>
+
+<script>
+let historialExpresiones = [];
+
+function probar() {
+    const expresion = document.getElementById("regex").value.trim();
+    const texto = document.getElementById("texto").value;
+    const salida = document.getElementById("resultado");
+
+    if (!expresion) {
+        salida.textContent = "Debes ingresar una expresión regular.";
+        return;
+    }
+
+    try {
+        let patron = expresion;
+        let flags = "g";
+
+        const partes = expresion.match(/^\/(.*)\/([a-z]*)$/i);
+        if (partes) {
+            patron = partes[1];
+            flags = partes[2] || "g";
+        }
+
+        if (!flags.includes("g")) flags += "g";
+
+        const regex = new RegExp(patron, flags);
+
+        let matches = [];
+        let match;
+        while ((match = regex.exec(texto)) !== null) {
+            matches.push(match[0]);
+        }
+
+        if (matches.length === 0) {
+            salida.textContent = "NO hubo coincidencias.";
+        } else {
+            salida.textContent =
+                `TOTAL: ${matches.length} coincidencias\n\n` +
+                matches.map(m => `Coincidencia: "${m}"`).join("\n");
+        }
+
+       
+        historialExpresiones.push(expresion);
+
+    } catch (error) {
+        salida.textContent = "Error en la expresión regular: " + error.message;
+    }
+}
+
+
+function limpiar() {
+    document.getElementById("regex").value = "";
+    document.getElementById("texto").value = "";
+    document.getElementById("resultado").textContent = "";
+}
+
+
+function mostrarHistorial() {
+    const historialDiv = document.getElementById("historial");
+    if(historialExpresiones.length === 0){
+        historialDiv.textContent = "No hay historial todavía.";
+    } else {
+        historialDiv.textContent = historialExpresiones.map((e,i) => `${i+1}. ${e}`).join("\n");
+    }
+}
+</script>
+  <script src="./bundle.js"></script>  
+</body>
+</html>
